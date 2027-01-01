@@ -3,7 +3,7 @@
 ## 📋 前置条件
 
 - ✅ 已完成模型微调（`grpo_peft_finetuned_model` 目录存在）
-- ✅ Python 3.8+ 环境
+- ✅ Python 3.9+ 环境
 - ✅ 足够的GPU内存（推荐8GB+）
 
 ## 🎯 一键启动（推荐）
@@ -15,7 +15,7 @@ python start_all.py
 
 这个脚本会自动：
 1. 检查环境
-2. 安装依赖
+2. 安装后端依赖（可用 `--skip-install` 跳过）
 3. 启动后端API服务
 4. 启动前端Web服务
 5. 打开浏览器
@@ -94,7 +94,7 @@ python -m http.server 3000
    # 查看端口占用
    netstat -tulpn | grep :8000
    netstat -tulpn | grep :3000
-   
+
    # 杀死进程
    kill -9 <PID>
    ```
@@ -108,7 +108,7 @@ python -m http.server 3000
    ```bash
    # 升级pip
    pip install --upgrade pip
-   
+
    # 重新安装依赖
    pip install -r backend/requirements.txt --force-reinstall
    ```
@@ -119,13 +119,13 @@ python -m http.server 3000
 
 ### 日志查看
 
-- **后端日志**: 查看控制台输出
+- **后端日志**: 查看控制台输出或 `backend/app.log`
 - **前端日志**: 打开浏览器开发者工具查看Console
 
 ## 📞 技术支持
 
 如果遇到问题，请检查：
-1. Python版本是否为3.8+
+1. Python版本是否为3.9+
 2. 是否已安装所有依赖
 3. 模型文件是否完整
 4. GPU内存是否足够
@@ -134,4 +134,4 @@ python -m http.server 3000
 
 现在你可以和可爱的卷毛小狗AI助手聊天了！它已经通过GRPO方法在s1K-1.1数据集上进行了微调，可以回答各种问题。
 
-祝您使用愉快！🐕✨ 
+祝您使用愉快！🐕✨
