@@ -1,14 +1,22 @@
 // 配置
 const CONFIG = {
     API_BASE_URL: 'http://localhost:8000',
-    TYPING_SPEED: 50, // 打字机效果速度
+    TYPING_SPEED: 30, // 打字机效果速度
     MAX_RETRIES: 3,
     RETRY_DELAY: 1000
 };
 
+// 危机关键词（与后端保持一致，用于前端即时提示）
+const CRISIS_KEYWORDS = [
+    '自杀', '自残', '自伤', '不想活', '想死', '轻生', '结束生命', '伤害自己',
+    '割腕', '跳楼', '安眠药', '活不下去', '没有意义', '不想活了', '去死', '解脱'
+];
+
 // 全局变量
 let chatHistory = [];
-let isTyping = false;
+let sessionId = null;
+let isSending = false; // 请求进行中（防止重复发送）
+let isTyping = false;  // 打字机效果进行中
 let currentRequest = null;
 
 // DOM元素
@@ -23,7 +31,8 @@ const elements = {
     loadingOverlay: document.getElementById('loadingOverlay'),
     errorToast: document.getElementById('errorToast'),
     errorMessage: document.getElementById('errorMessage'),
-    welcomeTime: document.getElementById('welcomeTime')
+    welcomeTime: document.getElementById('welcomeTime'),
+    crisisBanner: document.getElementById('crisisBanner')
 };
 
 // 初始化
@@ -36,42 +45,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // 初始化应用
 function initializeApp() {
-    console.log('初始化卷毛小狗AI助手...');
-    
-    // 设置输入框自动调整高度
+    console.log('初始化深溪 Agent...');
     autoResizeTextarea();
-    
-    // 设置字符计数
     updateCharCount();
-    
-    // 检查输入框状态
     checkInputState();
 }
 
 // 设置事件监听器
 function setupEventListeners() {
-    // 发送按钮点击
     elements.sendButton.addEventListener('click', sendMessage);
-    
-    // 输入框回车发送
+
     elements.messageInput.addEventListener('keydown', function(e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             sendMessage();
         }
     });
-    
-    // 输入框内容变化
+
     elements.messageInput.addEventListener('input', function() {
         updateCharCount();
         checkInputState();
         autoResizeTextarea();
     });
-    
-    // 清空对话按钮
+
     elements.clearButton.addEventListener('click', clearChat);
-    
-    // 错误提示自动隐藏
     elements.errorToast.addEventListener('click', hideErrorToast);
 }
 
@@ -80,7 +77,7 @@ async function checkServerStatus() {
     try {
         const response = await fetch(`${CONFIG.API_BASE_URL}/health`);
         const data = await response.json();
-        
+
         if (data.status === 'healthy' && data.model_loaded) {
             updateStatus('connected', '已连接');
         } else {
@@ -108,30 +105,52 @@ function setWelcomeTime() {
     elements.welcomeTime.textContent = timeString;
 }
 
+// 检测危机表述
+function detectCrisis(text) {
+    return CRISIS_KEYWORDS.some(kw => text.includes(kw));
+}
+
+// 显示危机提示横幅
+function showCrisisBanner() {
+    elements.crisisBanner.hidden = false;
+}
+
 // 发送消息
 async function sendMessage() {
     const message = elements.messageInput.value.trim();
-    if (!message || isTyping) return;
-    
+    if (!message || isSending) return;
+
+    // 前端危机提示
+    if (detectCrisis(message)) {
+        showCrisisBanner();
+    }
+
+    // 标记请求进行中，防止重复发送
+    isSending = true;
+    checkInputState();
+
     // 添加用户消息
     addMessage(message, 'user');
-    
+
     // 清空输入框
     elements.messageInput.value = '';
     updateCharCount();
     checkInputState();
     autoResizeTextarea();
-    
+
     // 显示加载动画
     showLoading();
-    
+
     try {
         // 准备请求数据
         const requestData = {
             message: message,
             history: chatHistory
         };
-        
+        if (sessionId !== null) {
+            requestData.session_id = sessionId;
+        }
+
         // 发送请求
         const response = await fetch(`${CONFIG.API_BASE_URL}/chat`, {
             method: 'POST',
@@ -140,17 +159,25 @@ async function sendMessage() {
             },
             body: JSON.stringify(requestData)
         });
-        
+
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
-        
+
         const data = await response.json();
-        
-        if (data.status === 'success') {
-            // 添加机器人回复
-            addMessage(data.response, 'bot');
-            
+
+        if (data.status === 'success' || data.status === 'crisis') {
+            // 记录会话 id（后端可能新建）
+            if (data.session_id !== null && data.session_id !== undefined) {
+                sessionId = data.session_id;
+            }
+
+            // 添加机器人回复（危机回复特殊样式）
+            addMessage(data.response, 'bot', data.status === 'crisis');
+            if (data.status === 'crisis') {
+                showCrisisBanner();
+            }
+
             // 更新聊天历史
             chatHistory.push(
                 { role: 'user', content: message },
@@ -159,26 +186,28 @@ async function sendMessage() {
         } else {
             throw new Error(data.detail || '生成回复失败');
         }
-        
+
     } catch (error) {
         console.error('发送消息失败:', error);
         showError(`发送失败: ${error.message}`);
         addMessage('抱歉，我遇到了一些问题，请稍后再试。', 'bot');
     } finally {
+        isSending = false;
         hideLoading();
+        checkInputState();
     }
 }
 
 // 添加消息到聊天界面
-function addMessage(content, sender) {
+function addMessage(content, sender, isCrisis = false) {
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${sender}-message`;
-    
+    messageDiv.className = `message ${sender}-message${isCrisis ? ' crisis-message' : ''}`;
+
     const time = new Date().toLocaleTimeString('zh-CN', {
         hour: '2-digit',
         minute: '2-digit'
     });
-    
+
     if (sender === 'bot') {
         messageDiv.innerHTML = `
             <div class="message-avatar">
@@ -193,7 +222,7 @@ function addMessage(content, sender) {
                 </div>
             </div>
             <div class="message-content">
-                <div class="message-text" id="bot-message-${Date.now()}"></div>
+                <div class="message-text"></div>
                 <div class="message-time">${time}</div>
             </div>
         `;
@@ -205,10 +234,10 @@ function addMessage(content, sender) {
             </div>
         `;
     }
-    
+
     elements.chatMessages.appendChild(messageDiv);
     scrollToBottom();
-    
+
     // 如果是机器人消息，使用打字机效果
     if (sender === 'bot') {
         const messageText = messageDiv.querySelector('.message-text');
@@ -220,7 +249,7 @@ function addMessage(content, sender) {
 function typeWriter(element, text) {
     isTyping = true;
     let i = 0;
-    
+
     function type() {
         if (i < text.length) {
             element.textContent += text.charAt(i);
@@ -229,9 +258,10 @@ function typeWriter(element, text) {
             setTimeout(type, CONFIG.TYPING_SPEED);
         } else {
             isTyping = false;
+            checkInputState();
         }
     }
-    
+
     type();
 }
 
@@ -242,13 +272,15 @@ function clearChat() {
         const welcomeMessage = elements.chatMessages.querySelector('.bot-message');
         elements.chatMessages.innerHTML = '';
         elements.chatMessages.appendChild(welcomeMessage);
-        
-        // 清空聊天历史
+
+        // 清空聊天历史与会话
         chatHistory = [];
-        
-        // 重置时间
+        sessionId = null;
+
+        // 重置时间与横幅
         setWelcomeTime();
-        
+        elements.crisisBanner.hidden = true;
+
         console.log('对话已清空');
     }
 }
@@ -267,8 +299,6 @@ function hideLoading() {
 function showError(message) {
     elements.errorMessage.textContent = message;
     elements.errorToast.classList.add('show');
-    
-    // 3秒后自动隐藏
     setTimeout(hideErrorToast, 3000);
 }
 
@@ -286,13 +316,7 @@ function scrollToBottom() {
 function updateCharCount() {
     const length = elements.messageInput.value.length;
     elements.charCount.textContent = `${length}/1000`;
-    
-    // 超过限制时变红
-    if (length > 900) {
-        elements.charCount.style.color = '#ff6b6b';
-    } else {
-        elements.charCount.style.color = '#999';
-    }
+    elements.charCount.style.color = length > 900 ? '#ff6b6b' : '#999';
 }
 
 // 检查输入框状态
@@ -300,8 +324,8 @@ function checkInputState() {
     const message = elements.messageInput.value.trim();
     const isEmpty = !message;
     const isTooLong = message.length > 1000;
-    
-    elements.sendButton.disabled = isEmpty || isTooLong || isTyping;
+
+    elements.sendButton.disabled = isEmpty || isTooLong || isSending || isTyping;
 }
 
 // 自动调整文本框高度
@@ -331,20 +355,6 @@ function debounce(func, wait) {
     };
 }
 
-// 工具函数：节流
-function throttle(func, limit) {
-    let inThrottle;
-    return function() {
-        const args = arguments;
-        const context = this;
-        if (!inThrottle) {
-            func.apply(context, args);
-            inThrottle = true;
-            setTimeout(() => inThrottle = false, limit);
-        }
-    }
-}
-
 // 定期检查服务器状态
 setInterval(checkServerStatus, 30000); // 每30秒检查一次
 
@@ -363,11 +373,10 @@ document.addEventListener('visibilitychange', function() {
 // 错误处理
 window.addEventListener('error', function(e) {
     console.error('页面错误:', e.error);
-    showError('页面出现错误，请刷新重试');
 });
 
 // 未处理的Promise拒绝
 window.addEventListener('unhandledrejection', function(e) {
     console.error('未处理的Promise拒绝:', e.reason);
     showError('网络请求失败，请检查连接');
-}); 
+});

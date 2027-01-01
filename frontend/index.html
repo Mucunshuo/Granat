@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>卷毛小狗AI助手 - GRPO微调模型</title>
+    <title>深溪 Agent · 饮食障碍心理支持</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%238B4513'/%3E%3Ccircle cx='35' cy='40' r='6' fill='%23fff'/%3E%3Ccircle cx='65' cy='40' r='6' fill='%23fff'/%3E%3Ccircle cx='35' cy='40' r='3' fill='%23000'/%3E%3Ccircle cx='65' cy='40' r='3' fill='%23000'/%3E%3Ccircle cx='50' cy='58' r='6' fill='%23000'/%3E%3C/svg%3E">
 </head>
 <body>
     <div class="container">
@@ -28,7 +28,10 @@
                             <div class="dog-mouth"></div>
                         </div>
                     </div>
-                    <h1>卷毛小狗AI助手</h1>
+                    <div class="logo-text">
+                        <h1>深溪 Agent</h1>
+                        <p class="subtitle">饮食障碍 · 身体意象心理支持</p>
+                    </div>
                 </div>
                 <div class="status">
                     <span class="status-dot" id="statusDot"></span>
@@ -55,10 +58,19 @@
                     </div>
                     <div class="message-content">
                         <div class="message-text">
-                            汪汪！我是你的卷毛小狗AI助手 🐕 我已经通过GRPO方法在s1K-1.1数据集上进行了微调，现在可以和你聊天啦！有什么问题都可以问我哦～
+                            你好，我是深溪 Agent 🐕 一个关注饮食障碍与身体意象困扰的心理支持助手。你可以和我聊聊你的感受、困惑或与饮食相关的困扰，我会尽力倾听，并提供一般性的科普与支持建议。
+                            <div class="disclaimer">（本助手不构成医疗诊断或治疗建议，不能替代精神科医生、心理治疗师或营养师；如遇危机请立即联系专业帮助。）</div>
                         </div>
                         <div class="message-time" id="welcomeTime"></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- 危机提示横幅（默认隐藏） -->
+            <div class="crisis-banner" id="crisisBanner" hidden>
+                <div class="crisis-banner-content">
+                    <span class="crisis-icon">⚠️</span>
+                    <span>如果你正处于危机或想伤害自己，请立即联系信任的人，或拨打 <strong>12356</strong>（全国心理援助热线）；紧急情况拨打 <strong>120/110</strong> 或前往最近医院急诊。你不需要独自承受这一切。</span>
                 </div>
             </div>
 
@@ -68,7 +80,7 @@
                     <textarea 
                         id="messageInput" 
                         class="message-input" 
-                        placeholder="输入你的问题..."
+                        placeholder="和我聊聊你的感受或困惑..."
                         rows="1"
                         maxlength="1000"
                     ></textarea>
@@ -106,7 +118,7 @@
                         <div class="loading-dog-tail"></div>
                     </div>
                 </div>
-                <div class="loading-text">小狗正在思考中...</div>
+                <div class="loading-text">正在思考中...</div>
             </div>
         </div>
     </div>
@@ -121,4 +133,4 @@
 
     <script src="script.js"></script>
 </body>
-</html> 
+</html>

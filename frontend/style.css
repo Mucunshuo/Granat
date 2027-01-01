@@ -611,28 +611,28 @@ body {
         margin: 0;
         border-radius: 0;
     }
-    
+
     .header {
         padding: 0.75rem 1rem;
     }
-    
+
     .logo h1 {
         font-size: 1.4rem;
     }
-    
+
     .dog-avatar {
         width: 50px;
         height: 50px;
     }
-    
+
     .message-content {
         max-width: 85%;
     }
-    
+
     .input-container {
         padding: 0.75rem;
     }
-    
+
     .loading-content {
         margin: 1rem;
         padding: 1.5rem;
@@ -648,4 +648,55 @@ body {
 @keyframes blink-caret {
     from, to { border-color: transparent; }
     50% { border-color: #ff9a9e; }
-} 
+}
+
+/* ===== 深溪 Agent 定位重构新增样式 ===== */
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.subtitle {
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 400;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    opacity: 0.9;
+}
+
+.disclaimer {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #999;
+    line-height: 1.5;
+}
+
+.crisis-banner {
+    background: #fff5f5;
+    border: 1px solid #ff6b6b;
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    margin: 0 1rem 0.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: #c0392b;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.crisis-banner[hidden] {
+    display: none;
+}
+
+.crisis-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.crisis-message .message-content {
+    background: #fff5f5;
+    border: 2px solid #ff6b6b;
+}

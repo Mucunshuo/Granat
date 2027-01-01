@@ -12,24 +12,10 @@ if [ ! -f "frontend/index.html" ]; then
     exit 1
 fi
 
-# 进入前端目录
-cd frontend
-
-# 检查Node.js环境（可选）
-if command -v node &> /dev/null; then
-    echo "检测到Node.js环境，使用npm启动..."
-    if [ -f "package.json" ]; then
-        npm install
-        npm start
-    else
-        echo "使用Python HTTP服务器启动..."
-        python -m http.server 3000
-    fi
-else
-    echo "使用Python HTTP服务器启动..."
-    python -m http.server 3000
-fi
+# 前端为纯静态站点，直接用 Python HTTP 服务器提供
+echo "使用Python HTTP服务器启动..."
+python -m http.server 3000 --directory frontend
 
 echo "前端服务地址: http://localhost:3000"
 echo "按 Ctrl+C 停止服务"
-echo "==========================================" 
+echo "=========================================="

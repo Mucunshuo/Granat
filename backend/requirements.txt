@@ -1,12 +1,19 @@
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-torch==2.1.0
-transformers>=4.37.0
-peft==0.6.0
-accelerate==0.24.1
-pydantic==2.5.0
-python-multipart==0.0.6
-aiofiles==23.2.1
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-python-dotenv==1.0.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+transformers>=4.51.0
+torch>=2.1.0
+peft>=0.10.0
+accelerate>=0.30.0
+pydantic>=2.5.0
+python-multipart>=0.0.6
+aiofiles>=23.2.1
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-dotenv>=1.0.0
+
+# 可选：启用语义检索（默认使用无依赖的关键词/BM25 检索，无需安装以下依赖）
+# sentence-transformers>=2.2.0
+
+# 可选：使用 PostgreSQL 数据库后端（默认使用 SQLite，无需安装）
+# psycopg[binary]>=3.1.0
+# 或：psycopg2-binary>=2.9.0
